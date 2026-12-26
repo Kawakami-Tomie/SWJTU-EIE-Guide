@@ -22,3 +22,16 @@ check('comm-04',3,'0.25');check('comm-05',-2.34,'243');check('comm-05',2.34,'115
 check('comm-06',4,'1001');assert(wave('comm-07',.4).lines.length===24);
 check('comm-08',0,'0.18394');
 console.log(tested+' labs, '+samples+' slider positions passed');
+
+const byId=new Map(courses.map(c=>[c.id,c]));
+assert.equal(byId.size,courses.length);
+const samplesDir=path.join(__dirname,'..','courses');
+for(const c of courses){
+ assert(c.guide.units.length>0);
+ assert(c.guide.related.every(k=>byId.has(k)&&k!==c.id));
+ for(const [file] of c.guide.files||[]){
+  const src=fs.readFileSync(path.join(samplesDir,c.id,file),'utf8').replaceAll('\r\n','\n');
+  assert.equal(c.exercises[file],src);
+ }
+}
+console.log(courses.length+' courses, '+courses.reduce((n,c)=>n+c.guide.units.length,0)+' topics, local exercises checked');

@@ -9,4 +9,19 @@ task = "对同一个矩形脉冲改变时宽，比较频谱第一个零点的位
 check = "比较频谱前统一采样率、记录时间和幅值归一化。"
 cohort = "2022级"
 course_code = ""
-level = "学习提纲"
+level = "学习指南"
+
+[guide]
+prepare = "时域脚本与频域脚本分开运行。下表依赖来自函数调用，具体授权与版本需在运行环境中确认。"
+related = ["comm", "control", "info"]
+evidence = "按脚本调用整理工具箱依赖。下方小例子独立编写，原实验未整批运行。示例频率已独立计算核对，MATLAB 运行待验证。"
+units = [
+    ["时域信号与响应", "Exp1 的第一组用逻辑条件造门函数。第二组调用 step、impulse、lsim，准备 Control System Toolbox。", "定义端点取值后再数非零样本。比较系统时保持同一输入和时间网格。"],
+    ["傅里叶分析", "Exp2 涉及符号积分、fourier 和 freqs，分别检查 Symbolic Math Toolbox、Signal Processing Toolbox。", "矩形脉冲越宽，首个正频率零点越低。2 ms 与 4 ms 分别对应 500 Hz、250 Hz。"],
+    ["拉普拉斯与极零点", "Exp3 区分符号变换和传递函数，核对 laplace、ilaplace、tf、pzmap 是否可用。", "若再次调用 pole 报索引错误，先用 whos pole 检查同名变量。"],
+    ["离散系统与 Z 变换", "Exp4 将 filter 数值递推、impz 和 zplane 绘图、ztrans 符号推导分开。", "令分母首项为 1，在零初始条件下手推前 3 点，注意 n = 0 对应数组第 1 项。"],
+    ["反馈连接", "先将串联环节合并，再按求和点符号接反馈。", "单位负反馈得到 G/(1+G)，用闭环极点复核分母。"],
+]
+files = [
+    ["pulse_null.m", "在 MATLAB 当前目录执行 pulse_null。用同一采样率比较 2、4、8 ms 脉冲的第一个正频率零点。"],
+]

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大学读不了一点 · 电子信息工程学习指南</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e3c;background:#f6f6f1;font:15px/1.75 system-ui,"Microsoft YaHei",sans-serif}button,input,select{font:inherit;color:inherit}button,a,select{cursor:pointer}button{background:none;border:0}a{color:#136657;text-decoration:none}a:hover{text-decoration:underline}header{border-bottom:1px solid #d2d9d3}header div,main{max-width:1310px;padding:0 4%;margin:auto}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header div{min-height:76px}header strong{font-size:20px}small,.meta{font-size:13px;color:#526c70}.tag{color:#076954;letter-spacing:.07em;font-size:13px;font-weight:650}main{display:grid;grid-template-columns:262px minmax(0,1fr);gap:4%;margin-top:28px}aside{position:sticky;top:14px;align-self:start;max-height:95vh;overflow:auto;padding-right:10px}input:not([type=range]),select{padding:9px 12px;border:1px solid #c9d7d2;border-radius:7px;background:white;width:100%;margin:0 0 9px}nav a{display:block;color:#274554;padding:8px 10px;border-radius:6px;font-size:14px}nav a.on,nav a:hover{background:#d9e9e2;color:#055346;text-decoration:none}nav small{display:block;font-size:12px}#count{display:block;margin:7px 0}h1{font-size:clamp(25px,3vw,37px);letter-spacing:-.025em;margin:5px 0;font-weight:700}h2{font-size:21px;margin:22px 0 12px}h3{font-size:16px;margin:0 0 6px}p{margin:4px 0 12px}article{padding-bottom:70px;min-width:0}.lead{color:#42606a;font-size:16px}#tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}#tabs a{background:white;border:1px solid #d8e0dd;padding:6px 12px;border-radius:6px;font-size:14px}#tabs a.on{color:white;background:#105949;border-color:#105949}.panel{padding:20px 24px;background:#fff;border:1px solid #dce3dd;border-radius:12px;margin:14px 0}.panel h2{margin-top:0}.blue{background:#123544;color:#f3faf8;border:none}.blue small{color:#c5dae0}.blue b{color:#a1eacf}#graph{width:100%;height:205px;display:block;margin:10px 0}#range{width:100%;margin:13px 0;accent-color:#5ddbb0}#reset{border:1px solid #65858e;padding:3px 12px;font-size:13px;border-radius:6px}#legend{font-size:13px}ol{padding-left:22px}li{margin:7px 0}li::marker{color:#00755d;font-weight:bold}.cols{display:grid;grid-template-columns:1fr 1fr;gap:15px}.cols .panel{margin:0}.note{padding:12px 16px;border-left:3px solid #b98340;background:#f8f0df;margin:18px 0;color:#73552c;font-size:14px}.next{font-weight:650}.mobile{display:none}
+@media(max-width:800px){main{display:block;margin-top:15px}header div{min-height:65px}header small{display:none}#tabs{scrollbar-width:thin}.blue #legend{line-height:1.5}.mobile{display:block;border:1px solid #b5c9c1;padding:4px 14px;border-radius:6px}aside{display:none;max-height:55vh;position:static;margin-bottom:12px}aside.open{display:block}.cols{grid-template-columns:auto}.panel{padding:15px}#tabs{flex-wrap:nowrap;overflow:auto}#tabs a{white-space:nowrap}#graph{height:165px}.row{gap:5px}h1{font-size:26px}}
+@media print{aside,header,#tabs,.mobile,#reset,#range{display:none}main{display:block}body{background:white}.blue{print-color-adjust:exact}.panel{break-inside:avoid}}
+</style></head>
+<body><header><div><strong>大学读不了一点</strong><small>西南交通大学　 /　电子信息工程　 ·　2022 级个人学习记录</small><button class="mobile" id="menu">课程目录</button></div></header>
+<main><aside id="side"><input type="search" id="search" aria-label="搜索" placeholder="搜课程、实验、工具"><select id="semester" aria-label="学期"><option value="">全部学期</option></select><small id="count"></small><nav id="list"></nav></aside><article id="article"></article></main>
+<script>
+const catalog=/*__CATALOG__*/;
+/*__WAVE__*/
+const $=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let current,idx=0;
+for(const sem of ['大一上','大一下','大二上','大二下','大三上','大三下','大四'])if(catalog.some(c=>c.semester===sem))$('semester').add(new Option(sem,sem));
+function list(){
+ let q=$('search').value.trim().toLowerCase(),sem=$('semester').value;
+ const rows=catalog.filter(c=>!sem||sem===c.semester).map(c=>{
+ let hit=c.labs.findIndex(l=>[l.title,l.status].join(' ').toLowerCase().includes(q));
+ if(![c.name,c.topics,c.tools,c.category].join(' ').toLowerCase().includes(q)&&hit<0)return '';
+ return '<a class="'+(c===current?'on':'')+'" href="#'+c.id+'/'+Math.max(0,hit)+'">'+esc(c.name)+'<small>'+esc(c.semester)+'　'+(c.labs.length?c.labs.length+' 讲':'学习提纲')+(q&&hit>=0?' · '+esc(c.labs[hit].title):'')+'</small></a>';
+ }).filter(Boolean);
+ $('count').textContent=rows.length+' / '+catalog.length+' 个课程与专题';$('list').innerHTML=rows.join('')||'<p>没有匹配项，试试其他关键词或学期。</p>';
+}
+function draw(){
+ const p=Number($('range').value),w=waves(current.id+'-'+String(idx+1).padStart(2,'0'),p);
+ $('val').textContent=p;$('summary').textContent=w.label;$('axis').textContent=w.x;
+ const c=$('graph'),ctx=c.getContext('2d'),W=c.clientWidth,H=c.clientHeight,ratio=window.devicePixelRatio||1;
+ c.width=W*ratio;c.height=H*ratio;ctx.scale(ratio,ratio);
+ const X=u=>45+(W-54)*u,Y=v=>9+(H-37)*(w.hi-v)/(w.hi-w.lo);
+ ctx.font='12px system-ui';ctx.lineWidth=1;ctx.textAlign='right';ctx.fillStyle='#c1dbe0';
+ for(let i=0;i<=4;i++){let v=w.hi-(w.hi-w.lo)*i/4;ctx.strokeStyle='rgba(215,241,236,.17)';ctx.beginPath();ctx.moveTo(45,Y(v));ctx.lineTo(W-9,Y(v));ctx.stroke();ctx.fillText(Number(v.toFixed(2)),38,Y(v)+4)}
+ for(let i=0;i<=8;i++){ctx.beginPath();ctx.moveTo(X(i/8),9);ctx.lineTo(X(i/8),H-28);ctx.stroke()}
+ const span={rf:[[.5,1.5],[0,2],[0,1],[0,2],[0,2],[0,3]],comm:[[0,3],[0,1],[0,2],[0,1],[0,1],[0,p],[-1,1],[-5,10]]}[current.id]?.[idx];
+ if(span){ctx.textAlign='center';const num=current.id==='comm'&&idx===5?p:4;for(let i=0;i<=num;i++){let val=Number((span[0]+(span[1]-span[0])*i/num).toFixed(2));ctx.fillText(val,Math.min(W-14,X(i/num)),H-7)}}
+ const colors=['#74e4bc','#ffbd7e'];
+ w.lines.forEach(([s,vs],j)=>{ctx.strokeStyle=colors[j%2];ctx.lineWidth=w.lines.length>2?1:1.8;ctx.beginPath();vs.forEach((v,i)=>ctx.lineTo(X(i/(vs.length-1)),Y(v)));ctx.stroke()});
+ if(w.point){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(w.point[0]),Y(w.point[1]),5,0,2*Math.PI);ctx.fill()}
+ $('legend').innerHTML=[...new Set(w.lines.map(x=>x[0]))].map((s,i)=>'<span style="color:'+colors[i%2]+'">● '+esc(s)+'</span>').join('　')+'　 ·　'+esc(w.y);
+ c.setAttribute('aria-label',w.y+' '+w.x+' '+w.label)
+}
+function show(){
+ let [slug,i]=location.hash.slice(1).split('/');current=catalog.find(c=>c.id===slug)||catalog[0];let c=current;
+ idx=Number.isInteger(+i)&&c.labs[+i]?+i:0;list();
+ let s='<div class="tag">'+esc(c.category)+'　 /　'+esc(c.semester)+'　 ·　'+esc(c.tools)+'</div><h1>'+esc(c.name)+'</h1>';
+ let card=(h,v)=>'<div class="panel"><h3>'+h+'</h3>'+esc(v)+'</div>';
+ if(!c.labs.length){
+  s+='<p class="lead">'+esc(c.topics)+'</p>'+card('从哪里开始',c.start)+card('动手练习',c.task)+card('自查',c.check)+'<small>学习提纲 · 未附作业与源工程</small>';
+ }else{
+  const x=c.labs[idx];s+='<p class="lead">'+esc(c.start)+'</p><div id="tabs">'+c.labs.map((l,j)=>'<a class="'+(idx===j?'on':'')+'" href="#'+c.id+'/'+j+'">'+String(j+1).padStart(2,'0')+' '+esc(l.title)+'</a>').join('')+'</div>';
+  s+='<h2>'+esc(x.title)+'</h2><p>'+esc(x.goal)+'</p><div class="panel blue"><div class="row"><b id="summary"></b><small>理论演示 · 非实测</small></div><div id="legend"></div><canvas role="img" id="graph"></canvas><small id="axis"></small><div class="row"><label for="range">'+esc(x.knob)+'　<b id="val"></b></label><button id="reset">复位</button></div><input id="range" type="range" min="'+x.min+'" max="'+x.max+'" step="'+x.step+'" value="'+x.initial+'"></div>';
+  s+='<div class="panel"><h3>跟着做</h3>'+esc(x.setup)+'<ol>'+[x.first,x.second,x.third].map(a=>'<li>'+esc(a)+'</li>').join('')+'</ol></div><div class="cols">'+card('怎样核对',x.result)+card('结果不对时',x.fix)+'</div>'+card('为什么',x.why)+card('自己试一次',x.think)+'<div class="note">'+esc(x.status)+' 原工程未附，尚未实跑。</div>';
+  let nxt=idx+1<c.labs.length?c:catalog.find(a=>a.labs.length&&a!==c)||c,n=nxt===c?(idx+1)%c.labs.length:0;
+  s+='<a class="next" href="#'+nxt.id+'/'+n+'">接着学　'+esc(nxt.name)+' · '+esc(nxt.labs[n].title)+' →</a>';
+ }
+ $('article').innerHTML=s;
+ if(c.labs.length){$('range').oninput=draw;$('reset').onclick=()=>{$('range').value=c.labs[idx].initial;draw()};draw();let tab=document.querySelector('#tabs .on');$('tabs').scrollLeft=tab.offsetLeft-$('tabs').offsetLeft-4}
+ $('side').classList.remove('open');window.scrollTo(0,0);
+}
+$('search').oninput=$('semester').onchange=list;$('menu').onclick=()=>$('side').classList.toggle('open');
+$('list').onclick=e=>{if(e.target.closest('a'))$('side').classList.remove('open')};
+window.onhashchange=show;window.onresize=()=>{if($('graph'))draw()};show()
+</script></body></html>
